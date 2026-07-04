@@ -1,0 +1,2 @@
+# No external dependencies needed - uses stdlib only
+# (urllib, sqlite3, json, logging, time, os)

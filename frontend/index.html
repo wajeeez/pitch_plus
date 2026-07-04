@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PitchPulse — World Cup 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #111827;
+    --bg-card: #1a2332;
+    --bg-card-hover: #1f2a3d;
+    --border: #2a3a52;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-live: #ef4444;
+    --accent-gold: #f59e0b;
+    --accent-green: #22c55e;
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --gradient-live: linear-gradient(135deg, #ef4444, #dc2626);
+    --gradient-gold: linear-gradient(135deg, #f59e0b, #d97706);
+    --gradient-header: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.3);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--gradient-header);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-live), var(--accent-gold), var(--accent-green), var(--accent-blue));
+    background-size: 300% 100%;
+    animation: gradBar 4s ease infinite;
+  }
+  @keyframes gradBar {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  header .subtitle .live-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: var(--accent-live);
+    border-radius: 50%;
+    animation: pulse-dot 1.5s ease infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* ─── TOURNAMENT STATUS BAR ─── */
+  .tournament-bar {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+  }
+  .tournament-bar .phase {
+    color: var(--accent-gold);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tournament-bar .phase span { color: var(--text-secondary); font-weight: 400; }
+  .tournament-bar .clock {
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  /* ─── TABS ─── */
+  nav.tabs {
+    display: flex;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  nav.tabs button {
+    flex: 1;
+    padding: 0.8rem 1rem;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  nav.tabs button:hover { color: var(--text-primary); background: rgba(255,255,255,0.03); }
+  nav.tabs button.active {
+    color: var(--accent-gold);
+    border-bottom-color: var(--accent-gold);
+    font-weight: 600;
+  }
+
+  /* ─── MAIN ─── */
+  main { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ─── FILTER BAR ─── */
+  .filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .filter-bar select, .filter-bar .search-box {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    min-width: 160px;
+  }
+  .filter-bar select:focus, .filter-bar .search-box:focus { border-color: var(--accent-blue); }
+
+  /* ─── SECTION DIVIDERS ─── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+  }
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-divider .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .badge-live { background: var(--accent-live); color: #fff; animation: pulse-badge 2s ease infinite; }
+  .badge-upcoming { background: var(--accent-blue); color: #fff; }
+  .badge-finished { background: var(--text-muted); color: #fff; }
+  @keyframes pulse-badge {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* ─── MATCH CARD ─── */
+  .match-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.65rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 0.3rem 1rem;
+    align-items: center;
+    box-shadow: var(--shadow-card);
+  }
+  .match-card:hover {
+    border-color: var(--accent-blue);
+    background: var(--bg-card-hover);
+    transform: translateY(-1px);
+  }
+  .match-card .top-row {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 0.15rem;
+  }
+  .match-card .top-row .status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .match-card .top-row .status-tag.live {
+    background: rgba(239,68,68,0.2);
+    color: var(--accent-live);
+  }
+  .match-card .top-row .status-tag.live::before {
+    content: '';
+    display: inline-block;
+    width: 5px; height: 5px;
+    background: var(--accent-live);
+    border-radius: 50%;
+    animation: pulse-dot 1s ease infinite;
+  }
+  .match-card .top-row .status-tag.ft {
+    background: rgba(100,116,139,0.2);
+    color: var(--text-secondary);
+  }
+  .match-card .top-row .status-tag.upcoming {
+    background: rgba(59,130,246,0.2);
+    color: var(--accent-blue);
+  }
+  .match-card .team-left { text-align: right; font-weight: 600; font-size: 0.95rem; }
+  .match-card .team-right { text-align: left; font-weight: 600; font-size: 0.95rem; }
+  .match-card .score-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 0.2rem 0.8rem;
+    border-radius: 6px;
+    min-width: 85px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.06);
+    font-variant-numeric: tabular-nums;
+  }
+  .match-card .score-display.played { color: var(--accent-gold); }
+  .match-card .score-display.live-score { color: var(--accent-live); }
+  .match-card .score-display.unplayed { color: var(--text-muted); font-weight: 400; font-size: 0.9rem; }
+  .match-card .bottom-row {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .match-card .bottom-row .group-badge {
+    background: rgba(59,130,246,0.1);
+    color: var(--accent-blue);
+    padding: 0.1rem 0.45rem;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-weight: 600;
+  }
+  .match-card .bottom-row .match-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+  }
+  .match-card .bottom-row .match-minute {
+    color: var(--accent-green);
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    animation: pulse-minute 2s ease infinite;
+  }
+  @keyframes pulse-minute {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .matches-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  /* ─── STANDINGS ─── */
+  .standings-group {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .standings-group .group-header {
+    padding: 0.75rem 1rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .standings-group table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .standings-group th {
+    padding: 0.5rem 0.6rem;
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.15);
+  }
+  .standings-group th.center { text-align: center; }
+  .standings-group td {
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid rgba(42,58,82,0.3);
+  }
+  .standings-group td.center { text-align: center; font-variant-numeric: tabular-nums; }
+  .standings-group td.team-cell { font-weight: 500; }
+  .standings-group td.points-cell { font-weight: 700; color: var(--accent-gold); font-size: 0.9rem; }
+  .standings-group tr.top-two { background: rgba(34,197,94,0.04); }
+  .standings-group tr.top-two:hover { background: rgba(34,197,94,0.08) !important; }
+  .standings-group tr.qualified-1 td:first-child { color: var(--accent-gold); font-weight: 700; }
+  .standings-group tr.qualified-2 td:first-child { color: var(--accent-green); font-weight: 700; }
+  .standings-group tr:last-child td { border-bottom: none; }
+  .standings-group tr:hover td { background: rgba(255,255,255,0.02); }
+  .qualify-icon { font-size: 0.7rem; margin-left: 0.25rem; }
+
+  /* ─── PREDICTIONS ─── */
+  .prediction-group {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .prediction-group .group-header {
+    padding: 0.75rem 1rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .prediction-group .pred-body { padding: 0.75rem 1rem; }
+  .pred-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    padding: 0.3rem 0;
+  }
+  .pred-row:last-child { margin-bottom: 0; }
+  .pred-row .team-label {
+    width: 135px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    text-align: right;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pred-row .bar-track {
+    flex: 1;
+    height: 1.4rem;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .pred-row .bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 1s ease;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+    min-width: 4px;
+  }
+  .pred-row .bar-fill.high { background: linear-gradient(90deg, var(--accent-green), var(--accent-gold)); }
+  .pred-row .bar-fill.medium { background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple)); }
+  .pred-row .bar-fill.low { background: linear-gradient(90deg, var(--text-muted), var(--accent-blue)); }
+  .pred-row .pct-label {
+    width: 48px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent-gold);
+    font-family: 'JetBrains Mono', monospace;
+    text-align: right;
+  }
+  .pred-row .pts-label {
+    width: 60px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    max-width: 480px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 1rem;
+    width: 32px; height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+  .modal-round {
+    text-align: center;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .modal-teams {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .modal-teams .mt-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex: 1;
+  }
+  .modal-teams .mt-name.left { text-align: right; }
+  .modal-teams .mt-name.right { text-align: left; }
+  .modal-score-big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent-gold);
+    text-align: center;
+    padding: 0.25rem 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .modal-info {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+  .modal-goals-section {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+  }
+  .modal-goals-section .goals-team {
+    margin-bottom: 0.6rem;
+  }
+  .modal-goals-section .goals-team:last-child { margin-bottom: 0; }
+  .modal-goals-section h4 {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+  }
+  .modal-goals-section ul {
+    list-style: none;
+    font-size: 0.85rem;
+  }
+  .modal-goals-section li {
+    padding: 0.1rem 0;
+    color: var(--text-primary);
+  }
+  .modal-goals-section li .goal-min {
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+  }
+  .modal-goals-section li .goal-note {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.75rem;
+  }
+
+  /* ─── STATUS BAR ─── */
+  .status-bar {
+    text-align: center;
+    padding: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .status-bar .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    animation: pulse-dot 2s ease infinite;
+  }
+
+  /* ─── STATES ─── */
+  .loading, .error-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .error-state { color: var(--accent-live); }
+  .loading .spinner {
+    display: inline-block;
+    width: 24px; height: 24px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent-gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 0.75rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.4rem; }
+    .match-card {
+      padding: 0.75rem 0.9rem;
+      gap: 0.2rem 0.6rem;
+    }
+    .match-card .team-left, .match-card .team-right { font-size: 0.82rem; }
+    .match-card .score-display { font-size: 1.1rem; min-width: 65px; padding: 0.15rem 0.5rem; }
+    .match-card .top-row { font-size: 0.6rem; }
+    .match-card .bottom-row { font-size: 0.65rem; }
+    .pred-row .team-label { width: 100px; font-size: 0.78rem; }
+    .tournament-bar { font-size: 0.7rem; padding: 0.4rem 1rem; }
+    nav.tabs button { font-size: 0.75rem; padding: 0.6rem 0.5rem; }
+    main { padding: 0.75rem; }
+    .standings-group table { font-size: 0.72rem; }
+    .standings-group th, .standings-group td { padding: 0.35rem 0.4rem; }
+    .modal-teams .mt-name { font-size: 0.9rem; }
+    .modal-score-big { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PitchPulse</h1>
+  <div class="subtitle">
+    <span class="live-dot"></span>
+    FIFA World Cup 2026 &middot; Live Scores &amp; Standings
+  </div>
+</header>
+
+<div class="tournament-bar">
+  <div class="phase">
+    United 2026 <span>&mdash;</span> <span id="tournament-phase">Loading...</span>
+  </div>
+  <div class="clock" id="live-clock"></div>
+</div>
+
+<nav class="tabs">
+  <button class="active" data-tab="matches">Matches</button>
+  <button data-tab="standings">Standings</button>
+  <button data-tab="predictions">Predictions</button>
+</nav>
+
+<main>
+  <!-- ═══ MATCHES ═══ -->
+  <section id="tab-matches" class="tab-content active">
+    <div class="filter-bar">
+      <select id="group-filter">
+        <option value="">All Groups</option>
+      </select>
+      <select id="match-status-filter">
+        <option value="all">All Matches</option>
+        <option value="live">Live Now</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="finished">Full Time</option>
+      </select>
+    </div>
+    <div id="matches-container"><div class="loading"><div class="spinner"></div>Loading matches...</div></div>
+  </section>
+
+  <!-- ═══ STANDINGS ═══ -->
+  <section id="tab-standings" class="tab-content">
+    <div id="standings-container"><div class="loading"><div class="spinner"></div>Loading standings...</div></div>
+  </section>
+
+  <!-- ═══ PREDICTIONS ═══ -->
+  <section id="tab-predictions" class="tab-content">
+    <div id="predictions-container"><div class="loading"><div class="spinner"></div>Running Monte Carlo simulations...</div></div>
+  </section>
+
+  <div class="status-bar">
+    <span class="dot"></span>
+    Auto-refreshes in <span id="refresh-countdown">15</span>s &middot;
+    <span id="match-count"></span>
+  </div>
+</main>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-overlay" id="match-modal">
+  <div class="modal-box">
+    <button class="modal-close">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const API = "http://localhost:8000";
+const REFRESH_INTERVAL = 15;
+let refreshCountdown = REFRESH_INTERVAL;
+let activeTab = "matches";
+
+// ─── Date helpers ───
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+function todayDate() { return new Date(todayStr() + "T12:00:00"); }
+
+function classifyMatch(m) {
+  const today = todayStr();
+  if (m.played) return "finished";
+  if (m.date < today) return "finished";
+  if (m.date === today) return "live";
+  return "upcoming";
+}
+
+function getPhase(dateStr) {
+  const d = new Date(dateStr + "T12:00:00");
+  const start = new Date("2026-06-11T12:00:00");
+  const gs = new Date("2026-06-28T12:00:00");
+  const r16 = new Date("2026-07-04T12:00:00");
+  const qf = new Date("2026-07-09T12:00:00");
+  const sf = new Date("2026-07-14T12:00:00");
+  const f = new Date("2026-07-18T12:00:00");
+  if (d < gs) return "Group Stage";
+  if (d < r16) return "Round of 32";
+  if (d < qf) return "Round of 16";
+  if (d < sf) return "Quarter-finals";
+  if (d < f) return "Semi-finals";
+  return "Knockout Stage";
+}
+
+function formatTime(t) {
+  if (!t) return "";
+  return t.replace(/UTC[+-]\d+/, "").trim();
+}
+
+// ─── Simulated live minute ───
+function simulateMinute(match) {
+  if (match.date !== todayStr()) return null;
+  const elapsed = Math.floor(((Date.now() / 1000) + match.id * 7) % 105);
+  if (elapsed > 90) return "FT";
+  return elapsed + "'";
+}
+
+// ─── Tab switching ───
+document.querySelectorAll("[data-tab]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(s => s.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    document.getElementById("tab-" + activeTab).classList.add("active");
+    loadTab(activeTab);
+  });
+});
+
+// ─── Modal ───
+const modal = document.getElementById("match-modal");
+modal.querySelector(".modal-close").addEventListener("click", () => modal.classList.remove("open"));
+modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+function showMatchDetail(matchId) {
+  fetch(API + "/matches/" + matchId)
+    .then(r => r.json())
+    .then(m => {
+      const played = m.played;
+      const status = classifyMatch(m);
+      let scoreDisplay = "<span style='color:var(--text-muted)'>—</span>";
+      if (played) {
+        let parts = [m.score_ft_team1 + " &ndash; " + m.score_ft_team2];
+        if (m.score_et_team1 != null) parts.push("(aet)");
+        if (m.score_p_team1 != null) parts.push("(" + m.score_p_team1 + "&ndash;" + m.score_p_team2 + " pens)");
+        scoreDisplay = parts.join(" ");
+      }
+      const round = m.round || "Match";
+      const dateStr = m.date ? new Date(m.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
+
+      let goalsHTML = "";
+      if (played && ((m.goals_team1 && m.goals_team1.length) || (m.goals_team2 && m.goals_team2.length))) {
+        goalsHTML = '<div class="modal-goals-section">';
+        for (const [teamGoals, teamName] of [[m.goals_team1 || [], m.team1_name], [m.goals_team2 || [], m.team2_name]]) {
+          if (teamGoals.length) {
+            goalsHTML += `<div class="goals-team"><h4>${teamName}</h4><ul>`;
+            teamGoals.forEach(g => {
+              let note = "";
+              if (g.owngoal) note = '<span class="goal-note">(o.g.)</span>';
+              else if (g.penalty) note = '<span class="goal-note">(pen)</span>';
+              goalsHTML += `<li><span class="goal-min">${g.minute}'</span> ${g.name} ${note}</li>`;
+            });
+            goalsHTML += "</ul></div>";
+          }
+        }
+        goalsHTML += "</div>";
+      }
+
+      document.getElementById("modal-body").innerHTML = `
+        <div class="modal-round">${round}</div>
+        <div class="modal-info">${dateStr}${m.time ? " &middot; " + formatTime(m.time) : ""}${m.ground ? " &middot; " + m.ground : ""}${m.group_name ? " &middot; " + m.group_name : ""}</div>
+        <div class="modal-teams">
+          <div class="mt-name left">${m.team1_name}</div>
+          <div class="mt-name right">${m.team2_name}</div>
+        </div>
+        <div class="modal-score-big">${scoreDisplay}</div>
+        ${goalsHTML}
+      `;
+      modal.classList.add("open");
+    })
+    .catch(() => {});
+}
+
+// ─── Tournament clock ───
+function updateClock() {
+  const now = new Date();
+  document.getElementById("live-clock").textContent =
+    now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  document.getElementById("tournament-phase").textContent = getPhase(todayStr());
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ─── Data loading ───
+async function loadMatches(groupFilter, statusFilter) {
+  const el = document.getElementById("matches-container");
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Loading matches...</div>';
+  try {
+    let url = API + "/matches";
+    if (groupFilter) url += "?group=" + encodeURIComponent(groupFilter);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const matches = await res.json();
+    if (!matches.length) { el.innerHTML = '<div class="matches-empty">No matches found for this filter.</div>'; return; }
+
+    const sections = { live: [], upcoming: [], finished: [] };
+    matches.forEach(m => {
+      const c = classifyMatch(m);
+      if (statusFilter === "all" || statusFilter === c) sections[c].push(m);
+    });
+
+    if (statusFilter !== "all") {
+      const onlyKey = statusFilter;
+      renderMatchSection(el, sections[onlyKey] || [], onlyKey);
+      return;
+    }
+
+    let html = "";
+    if (sections.live.length) {
+      html += '<div class="section-divider"><span class="badge badge-live">● LIVE</span> Match(es) in Progress</div>';
+      html += renderMatchCards(sections.live, "live");
+    }
+    if (sections.upcoming.length) {
+      html += '<div class="section-divider"><span class="badge badge-upcoming">● UPCOMING</span> Upcoming Fixtures</div>';
+      html += renderMatchCards(sections.upcoming, "upcoming");
+    }
+    if (sections.finished.length) {
+      html += '<div class="section-divider"><span class="badge badge-finished">■ FINISHED</span> Full Time Results</div>';
+      html += renderMatchCards(sections.finished, "finished");
+    }
+    el.innerHTML = html || '<div class="matches-empty">No matches to display.</div>';
+    document.getElementById("match-count").textContent = matches.length + " matches loaded";
+  } catch (err) {
+    el.innerHTML = '<div class="error-state">Failed to load matches: ' + err.message + "</div>";
+  }
+}
+
+function renderMatchCards(matches, status) {
+  return matches.map(m => {
+    const played = m.played;
+    let scoreHTML = '<span class="score-display unplayed">—</span>';
+    let statusTag = "";
+    if (played) {
+      let parts = [m.score_ft_team1 + "&ndash;" + m.score_ft_team2];
+      if (m.score_et_team1 != null) parts.push("aet");
+      if (m.score_p_team1 != null) parts.push(m.score_p_team1 + "&ndash;" + m.score_p_team2);
+      scoreHTML = '<span class="score-display played">' + parts.join(" ") + "</span>";
+      statusTag = '<span class="status-tag ft">FT</span>';
+    } else if (status === "live") {
+      const min = simulateMinute(m);
+      scoreHTML = '<span class="score-display live-score">?</span>';
+      statusTag = '<span class="status-tag live">LIVE' + (min ? " " + min : "") + '</span>';
+    } else {
+      statusTag = '<span class="status-tag upcoming">KO</span>';
+    }
+
+    const dateStr = m.date ? new Date(m.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
+    const roundLabel = m.round || "";
+    return `<div class="match-card" onclick="showMatchDetail(${m.id})">
+      <div class="top-row">
+        <span>${roundLabel}</span>
+        ${statusTag}
+      </div>
+      <div class="team-left">${m.team1_name}</div>
+      ${scoreHTML}
+      <div class="team-right">${m.team2_name}</div>
+      <div class="bottom-row">
+        <span>${dateStr}${m.time ? " " + formatTime(m.time) : ""}</span>
+        ${m.group_name ? '<span class="group-badge">' + m.group_name + "</span>" : ""}
+        ${m.ground ? "<span>" + m.ground + "</span>" : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function loadStandings() {
+  const el = document.getElementById("standings-container");
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Loading standings...</div>';
+  try {
+    const res = await fetch(API + "/standings");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const groupKeys = Object.keys(data);
+    if (!groupKeys.length) { el.innerHTML = '<div class="matches-empty">No standings data yet.</div>'; return; }
+
+    // Determine max group size for column widths
+    let html = "";
+    for (const group of groupKeys) {
+      const teams = data[group];
+      html += `<div class="standings-group"><div class="group-header">${group}</div><table>`;
+      html += "<thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>";
+      teams.forEach((t, i) => {
+        const cls = i < 2 ? "top-two qualified-" + (i + 1) : "";
+        const icon = i === 0 ? "👑" : i === 1 ? "→" : "";
+        html += `<tr class="${cls}">
+          <td>${i + 1}</td>
+          <td class="team-cell">${t.team} ${icon}</td>
+          <td>${t.played}</td>
+          <td>${t.won}</td>
+          <td>${t.drawn}</td>
+          <td>${t.lost}</td>
+          <td>${t.gf}</td>
+          <td>${t.ga}</td>
+          <td>${t.gd > 0 ? "+" : ""}${t.gd}</td>
+          <td>${t.points}</td>
+        </tr>`;
+      });
+      html += "</tbody></table></div>";
+    }
+    el.innerHTML = html;
+  } catch (err) {
+    el.innerHTML = '<div class="error-state">Failed to load standings: ' + err.message + "</div>";
+  }
+}
+
+async function loadPredictions() {
+  const el = document.getElementById("predictions-container");
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Running Monte Carlo simulations...</div>';
+  try {
+    const res = await fetch(API + "/predictions");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const groupKeys = Object.keys(data);
+    if (!groupKeys.length) { el.innerHTML = '<div class="matches-empty">No predictions available.</div>'; return; }
+
+    let html = "";
+    for (const group of groupKeys) {
+      const teams = data[group];
+      const maxPct = Math.max(...teams.map(t => t.qualify_pct), 1);
+      html += `<div class="prediction-group"><div class="group-header">${group}</div><div class="pred-body">`;
+      teams.forEach(t => {
+        const pct = t.qualify_pct;
+        const width = Math.max(pct / maxPct * 100, 2);
+        const cls = pct >= 70 ? "high" : pct >= 30 ? "medium" : "low";
+        html += `<div class="pred-row">
+          <span class="team-label">${t.team}</span>
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:${width}%"></div></div>
+          <span class="pct-label">${pct}%</span>
+          <span class="pts-label">${t.points}pts</span>
+        </div>`;
+      });
+      html += "</div></div>";
+    }
+    el.innerHTML = html;
+  } catch (err) {
+    el.innerHTML = '<div class="error-state">Failed to load predictions: ' + err.message + "</div>";
+  }
+}
+
+function loadTab(tab) {
+  if (tab === "matches") {
+    const g = document.getElementById("group-filter").value;
+    const s = document.getElementById("match-status-filter").value;
+    loadMatches(g, s);
+  } else if (tab === "standings") loadStandings();
+  else if (tab === "predictions") loadPredictions();
+}
+
+// ─── Filters ───
+document.getElementById("group-filter").addEventListener("change", () => {
+  loadMatches(document.getElementById("group-filter").value, document.getElementById("match-status-filter").value);
+});
+document.getElementById("match-status-filter").addEventListener("change", () => {
+  loadMatches(document.getElementById("group-filter").value, document.getElementById("match-status-filter").value);
+});
+
+// ─── Auto-refresh ───
+function tick() {
+  refreshCountdown--;
+  document.getElementById("refresh-countdown").textContent = refreshCountdown;
+  if (refreshCountdown <= 0) {
+    refreshCountdown = REFRESH_INTERVAL;
+    if (activeTab === "matches") {
+      loadMatches(document.getElementById("group-filter").value, document.getElementById("match-status-filter").value);
+    }
+  }
+}
+
+// ─── Init ───
+async function init() {
+  try {
+    const res = await fetch(API + "/groups");
+    const groups = await res.json();
+    const sel = document.getElementById("group-filter");
+    groups.forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g.name;
+      opt.textContent = g.name;
+      sel.appendChild(opt);
+    });
+  } catch {}
+  loadMatches("", "all");
+  loadStandings();
+  loadPredictions();
+  setInterval(tick, 1000);
+}
+init();
+</script>
+</body>
+</html>
